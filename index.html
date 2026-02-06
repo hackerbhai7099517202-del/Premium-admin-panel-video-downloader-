@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Command Center</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <style>
+        :root { --neon-blue: #00f2ff; --neon-purple: #bc13fe; --bg-dark: #020b18; }
+        body { background: var(--bg-dark); color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; overflow-x: hidden; }
+        .panel { background: rgba(10, 25, 47, 0.8); border: 2px solid var(--neon-blue); border-radius: 15px; width: 900px; padding: 25px; box-shadow: 0 0 20px rgba(0, 242, 255, 0.2); backdrop-filter: blur(10px); }
+        h1 { text-transform: uppercase; letter-spacing: 3px; border-bottom: 1px solid var(--neon-blue); padding-bottom: 10px; margin-bottom: 20px; font-size: 24px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .box { border: 1px solid rgba(0, 242, 255, 0.3); padding: 15px; border-radius: 10px; background: rgba(0,0,0,0.3); }
+        .box h3 { font-size: 14px; color: var(--neon-blue); text-transform: uppercase; margin-top: 0; }
+        
+        /* Toggle Switch Styling */
+        .switch { position: relative; display: inline-block; width: 45px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; transition: .4s; border-radius: 20px; border: 1px solid var(--neon-blue); }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--neon-purple); box-shadow: 0 0 10px var(--neon-purple); }
+        input:checked + .slider:before { transform: translateX(25px); }
+        input[type="text"], input[type="password"] { background: rgba(255,255,255,0.05); border: 1px solid var(--neon-blue); color: white; padding: 8px; border-radius: 5px; width: 80%; margin: 5px 0; }
+        button { background: transparent; border: 1px solid var(--neon-purple); color: var(--neon-purple); padding: 8px 15px; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
+        button:hover { background: var(--neon-purple); color: white; box-shadow: 0 0 15px var(--neon-purple); }
+        .disabled { filter: brightness(0.3); pointer-events: none; }
+        .stats { font-size: 28px; font-weight: bold; color: var(--neon-blue); }
+    </style>
+</head>
+<body>
+<div class="panel" id="mainPanel">
+    <h1>Admin Command Center</h1>
+    <div id="loginSection">
+        <div class="box">
+            <h3>Security & Access</h3>
+            <input type="text" id="user" placeholder="Username (krishna Devi)"><br>
+            <input type="password" id="pass" placeholder="Password (Biswajit Rabha)"><br>
+            <button onclick="login()">Access System</button>
+        </div>
+    </div>
+    <div id="dashboard" style="display:none;">
+        <div class="grid">
+            <div class="box">
+                <h3>Secret Key Unlock</h3>
+                <input type="password" id="sk" placeholder="Enter 10-Digit Key">
+                <button onclick="unlock()">Unlock Control</button>
+            </div>
+            <div id="ctrlSection" class="disabled">
+                <div class="box">
+                    <h3>System & Server Management</h3>
+                    Maintenance: <label class="switch"><input type="checkbox" onchange="toggle('maint')"><span class="slider"></span></label><br><br>
+                    SMS Msg: <input type="text" id="sms" style="width:60%"> <button onclick="save('sms')">Send</button><br><br>
+                    Server Down: <label class="switch"><input type="checkbox" onchange="toggle('down')"><span class="slider"></span></label>
+                </div>
+                <div class="box">
+                    <h3>Content & Platform</h3>
+                    YouTube: <label class="switch"><input type="checkbox" onchange="toggle('yt')"><span class="slider"></span></label>
+                    Insta: <label class="switch"><input type="checkbox" onchange="toggle('insta')"><span class="slider"></span></label>
+                    FB: <label class="switch"><input type="checkbox" onchange="toggle('fb')"><span class="slider"></span></label>
+                </div>
+                <div class="box">
+                    <h3>Monetization Hub</h3>
+                    Ads Master: <label class="switch"><input type="checkbox" onchange="toggle('ads')"><span class="slider"></span></label><br><br>
+                    Ads ID: <input type="text" id="adsId" placeholder="ca-pub-xxx"> <button onclick="save('adsId')">Update</button><br>
+                    PayPal: <input type="text" id="pp" placeholder="Email"> <button onclick="save('pp')">Update</button>
+                </div>
+            </div>
+        </div>
+        <div class="box" style="margin-top:20px; display:flex; justify-content: space-around;">
+            <div>LIVE VISITORS: <div id="vcount" class="stats">1338</div></div>
+            <div>TOTAL EARNINGS: <div id="earning" class="stats">$0.00</div></div>
+        </div>
+    </div>
+</div>
+<script>
+    const firebaseConfig = { databaseURL: "https://video-downloader-website-default-rtdb.firebaseio.com/" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    function login() {
+        if(document.getElementById('user').value === "krishna Devi" && document.getElementById('pass').value === "Biswajit Rabha") {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        } else { alert("Access Denied!"); }
+    }
+    function unlock() {
+        if(document.getElementById('sk').value === "7099517202") {
+            document.getElementById('ctrlSection').classList.remove('disabled');
+            alert("System Unlocked");
+        } else { alert("Wrong Key!"); }
+    }
+    function toggle(key) {
+        db.ref('settings/'+key).once('value', snap => db.ref('settings/'+key).set(!snap.val()));
+    }
+    function save(id) {
+        let val = document.getElementById(id).value;
+        db.ref('settings/'+id).set(val);
+        alert("Synced to Firebase");
+    }
+</script>
+</body>
+</html>
